@@ -52,6 +52,16 @@ public class TranscriptAdapter extends RecyclerView.Adapter<TranscriptViewholder
             return;
         }
         this.media = (FeedMedia) media;
+        // Set highlightPosition to the first segment if available
+        if (this.media.getTranscript() != null && this.media.getTranscript().getSegmentCount() > 0) {
+            int oldHighlight = highlightPosition;
+            highlightPosition = 0;
+            prevHighlightPosition = -1;
+            if (oldHighlight != highlightPosition) {
+                notifyItemChanged(oldHighlight);
+                notifyItemChanged(highlightPosition);
+            }
+        }
         notifyDataSetChanged();
     }
 

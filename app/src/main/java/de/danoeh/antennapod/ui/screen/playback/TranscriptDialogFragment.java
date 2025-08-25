@@ -212,23 +212,30 @@ public class TranscriptDialogFragment extends DialogFragment
         }
         doInitialScroll = false;
 
-        boolean quickScroll = Math.abs(layoutManager.findFirstVisibleItemPosition() - pos) > 5;
-        if (quickScroll) {
-            viewBinding.transcriptList.scrollToPosition(pos - 1);
-            // Additionally, smooth scroll, so that currently active segment is on top of screen
+        int itemCount = adapter != null ? adapter.getItemCount() : 0;
+        if (itemCount == 0) {
+            return;
         }
-        LinearSmoothScroller smoothScroller = new LinearSmoothScroller(getContext()) {
-            @Override
-            protected int getVerticalSnapPreference() {
-                return LinearSmoothScroller.SNAP_TO_START;
-            }
+        int target = pos - 1;
+        int lastCompletelyVisible = layoutManager.findLastCompletelyVisibleItemPosition();
+        int visibleItemCount = layoutManager.getChildCount();
+        int n = Math.max(3, visibleItemCount / 2);
 
-            protected float calculateSpeedPerPixel(DisplayMetrics displayMetrics) {
-                return (quickScroll ? 200 : 1000) / (float) displayMetrics.densityDpi;
-            }
-        };
-        smoothScroller.setTargetPosition(pos - 1);
-        layoutManager.startSmoothScroll(smoothScroller);
+        // If already at the very end, don't scroll
+        if (target >= itemCount - 1 && lastCompletelyVisible >= itemCount - 1) {
+            return;
+        }
+
+        int recyclerHeight = viewBinding.transcriptList.getHeight();
+        int offset = recyclerHeight / 4;
+        
+        // Always scroll to show the target, but use offset centering when not near end
+        if (target < itemCount - n) {
+            layoutManager.scrollToPositionWithOffset(target, offset);
+        } else {
+            // For end lines, scroll to target position directly to ensure it's visible
+            layoutManager.scrollToPosition(itemCount);
+        }
     }
 
     @Override
